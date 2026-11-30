@@ -6,6 +6,7 @@ import java.util.Map;
 import jakarta.validation.Valid;
 
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -27,16 +28,19 @@ public class SongController {
 
     private final SongService songService;
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping
     public ResponseEntity<Map<String, Integer>> createSongMetadata(@RequestBody @Valid SongCreationDTO songMetadata) {
         return ResponseEntity.ok(songService.createSongMetadata(songMetadata));
     }
 
+    @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
     @GetMapping("/{id}")
     public ResponseEntity<SongResponseDTO> getSongMetadata(@PathVariable Integer id) {
         return ResponseEntity.ok(songService.getSongMetadata(id));
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping
     public ResponseEntity<Map<String, List<Integer>>> deleteSongMetadatas(@RequestParam String id) {
         return ResponseEntity.ok(songService.deleteSongMetadatas(id));
