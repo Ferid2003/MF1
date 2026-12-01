@@ -6,6 +6,7 @@ import java.util.Map;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -41,6 +42,12 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<Map<String, String>> handleMalformedBody(HttpMessageNotReadableException ex) {
         return buildError("Malformed request body", HttpStatus.BAD_REQUEST);
+    }
+
+    // @PreAuthorize denials are thrown inside the controller; without this, the catch-all below turns 403 into 500
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<Map<String, String>> handleAccessDenied(AccessDeniedException ex) {
+        return buildError("Access denied", HttpStatus.FORBIDDEN);
     }
 
     @ExceptionHandler(Exception.class)

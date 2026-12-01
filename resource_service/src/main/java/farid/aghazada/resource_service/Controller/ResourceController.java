@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import farid.aghazada.resource_service.Service.ResourceService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.prepost.PreAuthorize;
 
 @RestController
 @RequestMapping("/resources")
@@ -25,11 +26,13 @@ public class ResourceController {
 
     private final ResourceService resourceService;
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping
     public ResponseEntity<Map<String, Integer>> uploadMp3(@RequestBody byte[] audioData, @RequestHeader("Content-Type") String contentType) {
         return ResponseEntity.ok(resourceService.uploadMp3(audioData, contentType));
     }
 
+    @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
     @GetMapping("/{id}")
     public ResponseEntity<byte[]> getMp3(@PathVariable Integer id) {
         return ResponseEntity.ok()
@@ -37,6 +40,7 @@ public class ResourceController {
                 .body(resourceService.getMp3(id));
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping
     public ResponseEntity<Map<String, List<Integer>>> deleteMp3(@RequestParam String id) {
         return ResponseEntity.ok(resourceService.deleteResources(id));
