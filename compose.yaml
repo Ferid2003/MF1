@@ -394,6 +394,20 @@ services:
       timeout: 5s
       retries: 20
 
+  # Storage Console UI: static files + /storages proxied to the gateway. Login via Keycloak client "storage-ui".
+  ui:
+    image: nginx:1.27-alpine
+    ports:
+      - "${UI_PORT}:80"
+    environment:
+      GATEWAY_PORT: ${GATEWAY_PORT}
+    volumes:
+      - ./ui/public:/usr/share/nginx/html:ro
+      - ./ui/nginx.conf.template:/etc/nginx/templates/default.conf.template:ro
+    depends_on:
+      gateway:
+        condition: service_healthy
+
 volumes:
   prometheus_data:
   grafana_data:

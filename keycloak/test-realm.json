@@ -966,6 +966,57 @@
         "offline_access",
         "microprofile-jwt"
       ]
+    },
+    {
+      "id" : "65ac47d1-00a2-4a17-86aa-4c9ecb605747",
+      "clientId" : "storage-ui",
+      "name" : "Storage UI",
+      "surrogateAuthRequired" : false,
+      "enabled" : true,
+      "alwaysDisplayInConsole" : false,
+      "clientAuthenticatorType" : "client-secret",
+      "redirectUris" : [
+        "http://localhost:3001/*"
+      ],
+      "webOrigins" : [
+        "http://localhost:3001"
+      ],
+      "notBefore" : 0,
+      "bearerOnly" : false,
+      "consentRequired" : false,
+      "standardFlowEnabled" : true,
+      "implicitFlowEnabled" : false,
+      "directAccessGrantsEnabled" : false,
+      "serviceAccountsEnabled" : false,
+      "publicClient" : true,
+      "frontchannelLogout" : false,
+      "protocol" : "openid-connect",
+      "attributes" : {
+        "post.logout.redirect.uris" : "http://localhost:3001/*",
+        "pkce.code.challenge.method" : "S256"
+      },
+      "authenticationFlowBindingOverrides" : {},
+      "fullScopeAllowed" : true,
+      "nodeReRegistrationTimeout" : -1,
+      "defaultClientScopes" : [
+        "web-origins",
+        "acr",
+        "profile",
+        "roles",
+        "basic",
+        "email"
+      ],
+      "optionalClientScopes" : [
+        "address",
+        "phone",
+        "offline_access",
+        "microprofile-jwt"
+      ],
+      "access" : {
+        "view" : true,
+        "configure" : true,
+        "manage" : true
+      }
     }
   ],
   "clientScopes" : [

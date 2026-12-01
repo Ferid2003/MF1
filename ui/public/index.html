@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Storage Console</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <!-- Keycloak's own JS adapter, served by Keycloak itself so it always matches the server version -->
+  <script src="http://localhost:7777/js/keycloak.js"></script>
+  <script src="app.js" defer></script>
+</head>
+<body data-state="loading">
+
+  <div class="boot" aria-live="polite">AUTHENTICATING<span class="cursor">_</span></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <svg viewBox="0 0 16 16" width="28" height="28" shape-rendering="crispEdges" aria-hidden="true">
+        <path d="M1 1H13V2H14V3H15V15H1Z" fill="currentColor"/>
+        <rect x="4" y="1" width="7" height="5" fill="var(--paper)"/>
+        <rect x="8" y="2" width="2" height="3" fill="currentColor"/>
+        <rect x="3" y="9" width="10" height="5" fill="var(--paper)"/>
+      </svg>
+      <span>STORAGE CONSOLE</span>
+    </div>
+    <div class="who">
+      <span id="user"></span>
+      <span id="role" class="badge role"></span>
+      <button id="logout" class="btn ghost" type="button">LOG OUT</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="window" aria-labelledby="storages-title">
+      <div class="titlebar">
+        <h2 id="storages-title">STORAGES <span class="count" id="count">0</span></h2>
+        <button id="refresh" class="btn ghost small" type="button">REFRESH</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>ID</th><th>TYPE</th><th>BUCKET</th><th>PATH</th><th class="admin-only">ACTION</th></tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <p id="empty" class="empty" hidden>NO STORAGES YET</p>
+      <p class="note user-only">READ-ONLY ACCESS &middot; ADMIN ROLE REQUIRED TO ADD OR DELETE</p>
+    </section>
+
+    <section class="window admin-only" aria-labelledby="form-title">
+      <div class="titlebar"><h2 id="form-title">NEW STORAGE</h2></div>
+      <form id="form" class="form">
+        <label>TYPE
+          <select name="storageType">
+            <option>STAGING</option>
+            <option>PERMANENT</option>
+          </select>
+        </label>
+        <label>BUCKET
+          <input name="bucket" required autocomplete="off" placeholder="my-bucket">
+        </label>
+        <label>PATH
+          <input name="path" required autocomplete="off" placeholder="/files">
+        </label>
+        <button class="btn primary" type="submit">+ ADD STORAGE</button>
+      </form>
+    </section>
+  </main>
+
+  <footer class="statusbar">
+    <span id="status" role="status" aria-live="polite">READY</span>
+    <span>TOKEN <span id="ttl">--:--</span></span>
+  </footer>
+
+</body>
+</html>
