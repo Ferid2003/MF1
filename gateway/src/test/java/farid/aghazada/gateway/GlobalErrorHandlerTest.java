@@ -30,7 +30,8 @@ class GlobalErrorHandlerTest {
 
     @BeforeEach
     void setUp() {
-        client = WebTestClient.bindToServer().baseUrl("http://localhost:" + port).build();
+        client = WebTestClient.bindToServer().baseUrl("http://localhost:" + port)
+                .defaultHeader("Authorization", TestSecurityConfig.BEARER).build();
     }
 
     @Test

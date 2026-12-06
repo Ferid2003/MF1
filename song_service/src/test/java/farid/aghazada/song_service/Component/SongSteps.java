@@ -21,7 +21,8 @@ import io.cucumber.spring.CucumberContextConfiguration;
 @CucumberContextConfiguration
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {
         "eureka.client.enabled=false",
-        "spring.jpa.hibernate.ddl-auto=create-drop"
+        // not create-drop: the drop runs at JVM exit, after Testcontainers stopped Postgres -> 30s hang
+        "spring.jpa.hibernate.ddl-auto=create"
 })
 public class SongSteps {
 
@@ -44,7 +45,7 @@ public class SongSteps {
     private HttpResponse<String> response;
 
     private HttpResponse<String> send(HttpRequest.Builder b, String path) throws Exception {
-        return http.send(b.uri(URI.create("http://localhost:" + port + path)).build(),
+        return http.send(b.header("Authorization", farid.aghazada.song_service.TestSecurityConfig.BEARER).uri(URI.create("http://localhost:" + port + path)).build(),
                 HttpResponse.BodyHandlers.ofString());
     }
 

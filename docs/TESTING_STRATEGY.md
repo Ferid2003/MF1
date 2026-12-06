@@ -38,13 +38,28 @@ Propagation: the Spring Cloud Contract Maven plugin builds a `*-stubs.jar` for e
 
 Known limitation: Spring Cloud Contract 5.0.x has no AMQP verifier. The messaging contract is therefore verified against a channel standing in for the exchange: the provider test hands the producer a stand-in `RabbitTemplate` that forwards to the channel, so the payload, routing key and content type are checked; the consumer test delivers the stub message into the real `RabbitMQConsumer`. The real broker path (exchange → queue → listener) is covered separately by `RabbitMQConsumerIntegrationTest`.
 
+## Security (Keycloak) in tests
+
+Every service is an OAuth2 resource server and `resource_processor` calls the other services with its own client-credentials token. The Keycloak settings (JWK URI, client registration) live in the config server, which tests don't reach, so each module ships a test-only `@Configuration` in its root test package (picked up by `@SpringBootTest` component scan):
+
+| Module | Test config | What it provides |
+|---|---|---|
+| `song_service` | `TestSecurityConfig` | `JwtDecoder` that accepts any bearer token as `ADMIN` + `USER`; tests send `Authorization: Bearer test` |
+| `gateway` | `TestSecurityConfig` | dummy login client registration + `ReactiveJwtDecoder` accepting any token |
+| `resource_processor` | `TestOAuthClientConfig` | the `internal` client registration and a pre-issued token, so Keycloak is never called |
+
+The e2e tests run against the real stack, so they get a real token: `MusicLibrarySteps` does a `client_credentials` grant against Keycloak (`http://localhost:7777/...`, override with `-De2e.token-url=...`) as `KC_CLIENT_ID` / `KC_CLIENT_SECRET`, read from system properties or the environment. That client's service account has `ADMIN` in the test realm.
+
+Integration and component tests use `ddl-auto=create`, not `create-drop`: the drop runs when the cached Spring context closes at JVM exit, after Testcontainers has already stopped Postgres, and Hikari then blocks for its 30 s connection timeout until Surefire kills the fork.
+
 ## How to run
 
-Docker must be running (Testcontainers).
+Docker must be running (Testcontainers). Only E2E needs the compose stack; everything else starts its own throwaway containers.
 
 | Type | Command |
 |---|---|
 | Unit, integration, component, provider contracts | `cd song_service && mvn clean install` |
 | Messaging provider contract | `cd resource_service && mvn clean install` |
 | Consumer contracts + RabbitMQ integration | `cd resource_processor && mvn test` (after the two installs above) |
-| E2E | `docker compose up -d --build`, then `cd e2e_tests && mvn test` (`-De2e.base-url=...` to change the gateway URL) |
+| Gateway | `cd gateway && mvn test` |
+| E2E | `docker compose up -d --build`, then `cd e2e_tests && set -a && source ../.env && set +a && mvn test` (`-De2e.base-url=...` to change the gateway URL) |
