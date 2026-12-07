@@ -1,0 +1,14 @@
+# Serves the static UI and forwards API calls to the gateway, so the browser talks to one origin (no CORS).
+# The official nginx image fills in ${GATEWAY_PORT} at startup; nginx's own $uri is left alone.
+server {
+    listen 80;
+    root /usr/share/nginx/html;
+
+    location /storages {
+        proxy_pass http://gateway:${GATEWAY_PORT};
+    }
+
+    location / {
+        try_files $uri /index.html;
+    }
+}
